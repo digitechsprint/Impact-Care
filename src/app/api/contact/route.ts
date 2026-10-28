@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
         str(payload["your-name"]) ??
         ([str(payload["first-name"]), str(payload["last-name"])].filter(Boolean).join(" ") || null);
 
-      const { error } = await supabase.from("contact_submissions").insert({
+      const { error } = await supabase.from("impact_care_submissions").insert({
         page: request.headers.get("referer"),
         name,
         email: str(payload.email),

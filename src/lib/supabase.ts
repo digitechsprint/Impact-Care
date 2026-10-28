@@ -1,21 +1,19 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+let client: SupabaseClient | null = null;
 
-/** True when Supabase env vars are configured. */
-export const isSupabaseConfigured = Boolean(url && anon);
-
-/** Server-side client — fresh instance per call, no session persistence. */
+/**
+ * Server-only Supabase client using the service role key (shared with the
+ * Fovestta project). Bypasses Row Level Security, so it must never be
+ * imported from client components. Returns null when env vars are missing.
+ */
 export function createServerSupabase(): SupabaseClient | null {
-  if (!url || !anon) return null;
-  return createClient(url, anon, { auth: { persistSession: false } });
-}
+  if (client) return client;
 
-/** Client-side singleton for 'use client' components. */
-let _client: SupabaseClient | null = null;
-export function getSupabaseClient(): SupabaseClient | null {
-  if (!url || !anon) return null;
-  if (!_client) _client = createClient(url, anon);
-  return _client;
+  const url = process.env.SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceRoleKey) return null;
+
+  client = createClient(url, serviceRoleKey, { auth: { persistSession: false } });
+  return client;
 }
